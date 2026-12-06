@@ -1,10 +1,29 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 
 export const commandDefinitions = [
-  new SlashCommandBuilder().setName('submit').setDescription('Submit an Astrocade game to the showcase')
-    .addStringOption(o => o.setName('link').setDescription('Your Astrocade game link').setRequired(true))
-  .addStringOption(o => o.setName('title').setDescription('Required name of your game').setRequired(true).setMaxLength(100))
-    .addStringOption(o => o.setName('description').setDescription('Short description (optional)').setMaxLength(900)),
+  new SlashCommandBuilder()
+  .setName('submit')
+  .setDescription('Submit an Astrocade game to the showcase')
+  .addStringOption(option =>
+    option
+      .setName('link')
+      .setDescription('Your Astrocade game link')
+      .setRequired(true)
+  )
+  .addStringOption(option =>
+    option
+      .setName('title')
+      .setDescription('Name of your game')
+      .setRequired(true)
+      .setMaxLength(100)
+  )
+  .addStringOption(option =>
+    option
+      .setName('description')
+      .setDescription('Short description (optional)')
+      .setRequired(false)
+      .setMaxLength(900)
+  ),
   new SlashCommandBuilder().setName('games').setDescription('Show the latest Astrocade game submissions'),
   new SlashCommandBuilder().setName('mygames').setDescription('Show the games you have submitted'),
   new SlashCommandBuilder().setName('leaderboard').setDescription('Show this week’s Hall of Fame leaderboard'),
