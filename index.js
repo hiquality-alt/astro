@@ -341,6 +341,20 @@ client.once(Events.ClientReady, async (readyClient) => {
   2
 ));
     await rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: commandDefinitions });
+    const registered = await rest.get(
+  Routes.applicationGuildCommands(config.clientId, config.guildId)
+);
+
+const submit = registered.find(command => command.name === 'submit');
+
+console.log('REGISTERED SUBMIT OPTIONS:', JSON.stringify(
+  submit?.options?.map(option => ({
+    name: option.name,
+    required: option.required ?? false
+  })),
+  null,
+  2
+));
     console.log(`Registered ${commandDefinitions.length} slash commands for guild ${config.guildId}.`);
   } catch (error) {
     console.error('Slash command registration failed:', error);
