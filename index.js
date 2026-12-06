@@ -65,7 +65,7 @@ function gameEmbed(game, creator) {
     .addFields(
       { name: '🎮 Game link', value: `[**Play ${game.title}**](${game.source_url})`, inline: true },
       { name: '⭐ Hall of Fame', value: 'Vote using the button below.', inline: true },
-      { name: '👤 Creator', value: `<@${game.creator_id}>`, inline: false }
+     { name: '👤 Creator', value: `**${cleanTitle(creator.displayName || creator.username) || creator.username}** (<@${game.creator_id}>)`, inline: false }
     )
     .setFooter({ text: 'AstroPaws • Astrocade Game Showcase' })
     .setTimestamp(new Date(game.created_at));
