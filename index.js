@@ -129,7 +129,8 @@ async function handleSubmit(interaction) {
   if (!config.channels.showcase) return interaction.editReply('❌ The showcase forum is not configured. Ask an admin to set SHOWCASE_CHANNEL_ID.');
   if (statements.getGameByUrl.get(config.guildId, url)) return interaction.editReply('⚠️ That game has already been submitted to the showcase.');
 
-  const title = cleanTitle(interaction.options.getString('title')) || titleFromUrl(url);
+ const title = cleanTitle(interaction.options.getString('title', true));
+if (!title) return interaction.editReply('❌ Please enter a game name before submitting.');
   const description = (interaction.options.getString('description') || '').trim().slice(0, 900);
   const forum = await fetchConfiguredChannel(interaction.guild, config.channels.showcase, 'showcase');
   if (forum.type !== ChannelType.GuildForum && forum.type !== ChannelType.GuildMedia) {
