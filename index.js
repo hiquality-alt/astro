@@ -335,6 +335,11 @@ client.once(Events.ClientReady, async (readyClient) => {
   console.log(`AstroPaws online as ${readyClient.user.tag}`);
   try {
     const rest = new REST({ version: '10' }).setToken(config.token);
+    console.log(JSON.stringify(
+  commandDefinitions.find(c => c.name === 'submit'),
+  null,
+  2
+));
     await rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: commandDefinitions });
     console.log(`Registered ${commandDefinitions.length} slash commands for guild ${config.guildId}.`);
   } catch (error) {
