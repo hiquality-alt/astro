@@ -107,6 +107,141 @@ async function sendWeeklyWinner() {
     .setDescription(`This week's community favourite is **${winner.title}** with **${winner.votes} votes**!\n\n[Play the game](${winner.source_url}) · <#${winner.thread_id}>\n\nThanks to everyone who voted!`)] });
 }
 
+async function xApiGet(path) {
+  const response = await fetch(`https://api.x.com/2/${path}`, {
+    headers: {
+      Authorization: `Bearer ${config.xBearerToken}`
+    }
+  });
+
+  const body = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      `X API ${response.status}: ${body.detail || body.title || response.statusText}`
+    );
+  }
+
+  return body;
+}
+
+async function startXAutoPost() {
+  if (!config.xBearerToken) {
+    console.log('X auto-post disabled: X_BEARER_TOKEN is missing.');
+    return;
+  }
+
+  let busy = false;
+
+  async function checkForXPosts() {
+    if (busy) return;
+    busy = true;
+
+    try {
+      let userId = getSetting('x_user_id');
+
+      if (!userId) {
+        const profile = await xApiGet(
+          `users/by/username/${encodeURIComponent(config.xUsername)}`
+        );
+
+        userId = profile.data?.id;
+
+        if (!userId) {
+          throw new Error(`Could not find X account @${config.xUsername}`);
+        }
+
+        setSetting('x_user_id', userId);
+      }
+
+      const lastId = getSetting('x_last_post_id');
+
+      const params = new URLSearchParams({
+        max_results: '10',
+        exclude: 'replies,retweets',
+        'tweet.fields': 'created_at,attachments',
+        expansions: 'attachments.media_keys',
+        'media.fields': 'media_key,type,url,preview_image_url'
+      });
+
+      if (lastId) params.set('since_id', lastId);
+
+      const result = await xApiGet(
+        `users/${userId}/tweets?${params.toString()}`
+      );
+
+      const posts = (result.data || []).sort((a, b) =>
+        BigInt(a.id) < BigInt(b.id) ? -1 : 1
+      );
+
+      // First connection: remember the newest post without reposting old ones.
+      if (!lastId) {
+        if (posts.length) {
+          setSetting('x_last_post_id', posts[posts.length - 1].id);
+        }
+
+        console.log(
+          `X connected to @${config.xUsername}. Waiting for new posts.`
+        );
+        return;
+      }
+
+      if (!posts.length) return;
+
+      const guild = await client.guilds.fetch(config.guildId);
+      const channel = await fetchConfiguredChannel(
+        guild,
+        config.channels.announcements,
+        'announcements'
+      );
+
+      if (!channel.isTextBased()) {
+        throw new Error('Announcements channel is not a text channel.');
+      }
+
+      const media = result.includes?.media || [];
+
+      for (const post of posts) {
+        const link = `https://x.com/${config.xUsername}/status/${post.id}`;
+
+        const embeds = (post.attachments?.media_keys || [])
+          .map(key => media.find(item => item.media_key === key))
+          .filter(Boolean)
+          .filter(item => item.type === 'photo' && item.url)
+          .slice(0, 4)
+          .map(item =>
+            new EmbedBuilder()
+              .setColor(BRAND)
+              .setURL(link)
+              .setImage(item.url)
+              .setFooter({ text: `@${config.xUsername} on X` })
+          );
+
+        await channel.send({
+          content:
+            `🐦 **New post from @${config.xUsername}**\n\n` +
+            `${post.text}\n\n` +
+            `[View original post on X](<${link}>)`,
+          embeds
+        });
+
+        setSetting('x_last_post_id', post.id);
+        console.log(`Forwarded X post ${post.id} to Discord.`);
+      }
+    } catch (error) {
+      console.error('X auto-post check failed:', error);
+    } finally {
+      busy = false;
+    }
+  }
+
+  await checkForXPosts();
+
+  setInterval(checkForXPosts, 120000);
+
+  console.log('X auto-post checker scheduled every 2 minutes.');
+}
+
 async function createRoles(guild) {
   await guild.roles.fetch();
   const created = [];
