@@ -493,6 +493,7 @@ console.log('REGISTERED SUBMIT OPTIONS:', JSON.stringify(
     console.log(`Registered ${commandDefinitions.length} slash commands for guild ${config.guildId}.`);
   } catch (error) {
     console.error('Slash command registration failed:', error);
+    startXAutoPost().catch(error => console.error('Could not start X auto-post:', error));
   }
   cron.schedule('0 20 * * 0', () => sendWeeklyWinner().catch(error => console.error('Weekly announcement failed:', error)), { timezone: 'UTC' });
   console.log('Weekly Game of the Week schedule active: Sundays at 20:00 UTC.');
