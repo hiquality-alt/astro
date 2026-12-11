@@ -10,7 +10,9 @@ export const config = {
   token: process.env.DISCORD_TOKEN.trim(),
   clientId: process.env.CLIENT_ID.trim(),
   guildId: process.env.GUILD_ID.trim(),
-  ownerId: process.env.OWNER_ID?.trim() || '',
+ ownerId: process.env.OWNER_ID?.trim() || '',
+xBearerToken: process.env.X_BEARER_TOKEN?.trim() || '',
+xUsername: (process.env.X_USERNAME?.trim() || 'Hiquality_').replace(/^@/, ''),
   databasePath: process.env.DATABASE_PATH?.trim() || './data/astropaws.sqlite',
   channels: {
     showcase: process.env.SHOWCASE_CHANNEL_ID?.trim() || '',
